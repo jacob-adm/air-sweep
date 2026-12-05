@@ -2,10 +2,9 @@
 
 [![Release](https://img.shields.io/github/v/release/jacob-adm/air-sweep?style=flat-square&color=0F6378&label=release)](https://github.com/jacob-adm/air-sweep/releases/latest) [![Python](https://img.shields.io/python/required-version-toml?tomlFilePath=https://raw.githubusercontent.com/jacob-adm/air-sweep/main/pyproject.toml&style=flat-square&color=0F6378&label=python)](https://github.com/jacob-adm/air-sweep/blob/main/pyproject.toml) [![Licence](https://img.shields.io/github/license/jacob-adm/air-sweep?style=flat-square&color=0F6378&label=licence)](https://github.com/jacob-adm/air-sweep#license)
 
-air-sweep answers one question, once: which aircraft are near this point right now? It lists
-the aircraft within a radius of a latitude and longitude, nearest first, with distance, bearing,
-altitude, speed, callsign and type, and on request the route a public database lists for the
-callsign. Then it exits.
+air-sweep lists the aircraft within a radius of a latitude and longitude at the moment it runs,
+nearest first, with distance, bearing, altitude, speed, callsign and type, and on request the
+route a public database lists for the callsign. It runs one sweep and exits.
 
 It is made to be called by a coding agent or a script, not watched by a person. There is no
 setup step, no saved state and no screen to redraw. The same sweep is a command with text
