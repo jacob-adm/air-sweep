@@ -32,6 +32,12 @@ class CommandTest(unittest.TestCase):
             "TST707\t7.5\tNE 27\t30000\t452\tB738\t-",
         ])
 
+    def test_airborne_lists_no_aircraft_on_the_ground(self):
+        code, out, _ = self.run_main("--airborne", "51.47", "-0.45")
+        self.assertEqual(code, 0)
+        self.assertEqual([line.split("\t")[0] for line in out.splitlines()],
+                         ["TST101", "4ca005", "TST707"])
+
     def test_json_is_one_object_with_the_same_exit(self):
         code, out, _ = self.run_main("--json", "--limit", "1", "51.47", "-0.45")
         result = json.loads(out)

@@ -57,10 +57,13 @@ class DocsTest(unittest.TestCase):
 
     def test_every_tool_argument_is_in_commands(self):
         text = page("docs", "commands.md")
-        for name, (_, low, high, default) in mcp.ARGUMENTS.items():
+        for name, (kind, low, high, default) in mcp.ARGUMENTS.items():
+            self.assertIn(name, mcp.TOOL["inputSchema"]["properties"])
+            if kind is bool:
+                self.assertIn("| `%s` | no | true or false | false |" % name, text)
+                continue
             self.assertRegex(text, r"\| `%s` \| (yes|no) \| (whole )?number, %s to %s \| %s\|" % (
                 name, low, high, "" if default is None else "%g " % default))
-            self.assertIn(name, mcp.TOOL["inputSchema"]["properties"])
 
     def test_every_emergency_state_is_in_commands(self):
         for state in EMERGENCIES:

@@ -39,7 +39,8 @@ class SweepTest(unittest.TestCase):
         self.assertEqual((result["exit"], result["errors"], result["in_range"]), (0, [], 4))
         self.assertEqual(result["format"], "air-scan/1")
         self.assertEqual(result["observed_at"], "2026-01-01T12:00:00Z")
-        self.assertEqual(result["target"], {"lat": LAT, "lon": LON, "radius_km": RADIUS})
+        self.assertEqual(result["target"], {"lat": LAT, "lon": LON, "radius_km": RADIUS,
+                                            "airborne_only": False})
 
     def test_one_aircraft_in_full(self):
         craft = self.sweep()["aircraft"][1]
@@ -94,6 +95,17 @@ class SweepTest(unittest.TestCase):
         result = self.sweep(routes=0)
         self.assertEqual(self.server.asked, [POINT])
         self.assertIsNone(result["aircraft"][1]["route"])
+
+    def test_airborne_leaves_out_what_is_on_the_ground_before_counting(self):
+        result = self.sweep(airborne=True, limit=2)
+        self.assertEqual([a["hex"] for a in result["aircraft"]], ["4ca001", "4ca005"])
+        self.assertEqual((result["in_range"], result["exit"]), (3, 0))
+        self.assertIs(result["target"]["airborne_only"], True)
+
+    def test_airborne_with_only_ground_traffic_is_exit_1(self):
+        ground = b'{"ac": [{"hex": "4ca002", "alt_baro": "ground", "lat": 51.471, "lon": -0.452}]}'
+        result = self.sweep({POINT: (200, ground)}, airborne=True)
+        self.assertEqual((result["exit"], result["in_range"], result["aircraft"]), (1, 0, []))
 
     def test_no_aircraft_is_exit_1(self):
         result = self.sweep({POINT: (200, b'{"ac": [], "now": 1767268800000}')})

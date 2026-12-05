@@ -67,8 +67,8 @@ Without installing, it also runs from a checkout as `python3 -m air_sweep`.
    other field is kept only if it has the shape the field allows; otherwise it is null.
 3. **Measure and sort.** Distance is the great-circle distance from the point to the position
    under the aircraft, and bearing is the direction from the point to the aircraft. Anything
-   outside the radius asked for is dropped, the rest is sorted nearest first, and the nearest
-   `--limit` are listed.
+   outside the radius asked for is dropped, and with `--airborne` so is anything the source
+   reports on the ground. The rest is sorted nearest first, and the nearest `--limit` are listed.
 4. **Look up routes.** For the nearest `--routes` aircraft that have a callsign, one request
    each to ADSBDB. A callsign it does not know has no route.
 5. **Read the result.** Like `grep`, the command exits 0 when it lists aircraft, 1 when there
@@ -77,8 +77,8 @@ Without installing, it also runs from a checkout as `python3 -m air_sweep`.
 ## Commands
 
 ```
-air-sweep [--json] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON   list the aircraft near a point
-air-sweep mcp                                                                    serve the same sweep as an MCP tool over stdio
+air-sweep [--json] [--airborne] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON   list the aircraft near a point
+air-sweep mcp                                                                                 serve the same sweep as an MCP tool over stdio
 ```
 
 See [Commands](docs/commands.md) for the arguments, both outputs, the result format, the MCP
@@ -90,6 +90,13 @@ Aircraft within 25 km of a point, as text:
 
 ```sh
 air-sweep --radius 25 51.47 -0.45
+```
+
+Only what is in the air, which matters near an airport, where aircraft on the ground would
+otherwise fill the list:
+
+```sh
+air-sweep --airborne --radius 25 51.47 -0.45
 ```
 
 The ten nearest as one object, without route lookups:
