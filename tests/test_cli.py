@@ -23,7 +23,7 @@ class CommandTest(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def test_text_is_one_tab_separated_line_per_aircraft(self):
-        code, out, err = self.run_main("51.47", "-0.45")
+        code, out, err = self.run_main("--routes", "2", "51.47", "-0.45")
         self.assertEqual((code, err), (0, ""))
         self.assertEqual(out.splitlines(), [
             "4ca002\t0.2\tNW 309\tground\t3\tA21N\t-",
@@ -31,6 +31,11 @@ class CommandTest(unittest.TestCase):
             "4ca005\t5.6\tS 180\t12000\t-\t-\t-",
             "TST707\t7.5\tNE 27\t30000\t452\tB738\t-",
         ])
+
+    def test_routes_are_not_looked_up_by_default(self):
+        code, out, _ = self.run_main("51.47", "-0.45")
+        self.assertEqual(code, 0)
+        self.assertEqual([line.split("\t")[6] for line in out.splitlines()], ["-"] * 4)
 
     def test_airborne_lists_no_aircraft_on_the_ground(self):
         code, out, _ = self.run_main("--airborne", "51.47", "-0.45")

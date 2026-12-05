@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """The examples and lists in the documentation are what the command prints and accepts."""
 
+import html
 import io
 import os
 import re
@@ -11,6 +12,9 @@ from air_sweep import mcp
 from air_sweep.cli import USAGE, main, parser
 from air_sweep.scan import EMERGENCIES
 from fixtures import ROOT, Server
+
+
+OWN = "https://github.com/jacob-adm/air-sweep/blob/main/"
 
 
 def page(*parts):
@@ -30,7 +34,18 @@ class DocsTest(unittest.TestCase):
         return out.getvalue()
 
     def test_readme_example_is_the_text_output(self):
-        self.assertIn(self.printed("51.47", "-0.45"), blocks(page("README.md"), "text"))
+        self.assertIn(self.printed("--routes", "2", "51.47", "-0.45"),
+                      blocks(page("README.md"), "text"))
+
+    def test_screenshots_show_the_readme_example(self):
+        # The renderer writes each space as a no-break space, so the columns keep their width.
+        text = page("docs", "screenshots", "air-sweep.svg").replace("\u00a0", " ")
+        for line in self.printed("--routes", "2", "51.47", "-0.45").splitlines():
+            for field in line.split("\t"):
+                self.assertIn(field, text)
+        shown = page("docs", "screenshots", "air-sweep-json.svg").replace("\u00a0", " ")
+        for needle in ("air-scan/1", '"version": "%s"' % air_sweep.__version__):
+            self.assertIn(needle, html.unescape(shown))
 
     def test_commands_example_is_the_json_output(self):
         printed = self.printed("--json", "--limit", "2", "--routes", "1", "51.47", "-0.45")
@@ -50,7 +65,7 @@ class DocsTest(unittest.TestCase):
             for option in action.option_strings:
                 if option.startswith("--"):
                     self.assertTrue("`%s" % option in text, option)
-        for name, default in (("radius", "15"), ("limit", "20"), ("routes", "5"),
+        for name, default in (("radius", "15"), ("limit", "20"), ("routes", "0"),
                               ("timeout", "15")):
             self.assertEqual("%g" % parser().get_default(name), default)
             self.assertRegex(text, r"\| `--%s \w+` \| %s \|" % (name, default))
@@ -75,7 +90,10 @@ class DocsTest(unittest.TestCase):
                       ("CONTRIBUTING.md",), ("SECURITY.md",)):
             folder = os.path.join(ROOT, *parts[:-1])
             for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", page(*parts)):
-                if not target.startswith("https://"):
+                if target.startswith(OWN):
+                    self.assertTrue(os.path.isfile(os.path.join(ROOT, target[len(OWN):])),
+                                    "%s links to %s" % (parts[-1], target))
+                elif not target.startswith("https://"):
                     self.assertTrue(os.path.isfile(os.path.join(folder, target)),
                                     "%s links to %s" % (parts[-1], target))
 

@@ -142,7 +142,7 @@ def _observed(payload):
 
 # --- one sweep --------------------------------------------------------------------------------
 
-def sweep(source, lat, lon, radius_km=15.0, limit=20, routes=5, airborne=False):
+def sweep(source, lat, lon, radius_km=15.0, limit=20, routes=0, airborne=False):
     """One air-scan/1 object for the aircraft within RADIUS_KM of LAT, LON.
 
     The nearest LIMIT aircraft are listed; the nearest ROUTES of them that have a callsign get

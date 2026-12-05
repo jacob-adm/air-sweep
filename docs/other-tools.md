@@ -18,6 +18,7 @@ services. It shares no code with termradar.
 | Output | A drawn radar and panels | TAB-separated text, one JSON object, or an MCP tool result |
 | Saved state | A configuration file | None |
 | Position sources | adsb.lol, OpenSky | adsb.lol |
+| Routes | Looked up for the nearest aircraft | Off unless asked for with `--routes` |
 | Python | 3.11 or later | 3.9 or later |
 
 Use termradar to watch the sky from a terminal. Use air-sweep when a program needs the answer.

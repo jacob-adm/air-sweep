@@ -19,13 +19,13 @@ needs no quoting or `--`.
 | `--airborne` | off | | Leave out aircraft the source reports on the ground, before counting and before `--limit` |
 | `--radius KM` | 15 | 1 to 250 | Radius around the point, in kilometres |
 | `--limit N` | 20 | 1 to 500 | List at most the N nearest aircraft |
-| `--routes N` | 5 | 0 to 20 | Look up the route of the N nearest aircraft that have a callsign; 0 asks the route source nothing |
+| `--routes N` | 0 | 0 to 20 | Look up the listed route of the N nearest aircraft that have a callsign; with 0 the route source is not contacted |
 | `--timeout S` | 15 | 1 to 120 | Seconds to wait for each request |
 | `--version` | | | Print `air-sweep VERSION` and exit |
 | `-h`, `--help` | | | Print the usage and exit |
 
-One run makes one request to the position source and at most `--routes` requests to the route
-source. Nothing is cached, saved or retried.
+One run makes one request to the position source and, with `--routes`, at most that many
+requests to the route source. Nothing is cached, saved or retried.
 
 ## Text output
 
@@ -83,7 +83,7 @@ field does not allow, is null.
 | `squawk` | Transponder code, four digits 0 to 7 |
 | `emergency` | `general`, `lifeguard`, `minfuel`, `nordo`, `unlawful`, `downed` or `reserved` when the aircraft declares one |
 | `position_age_s` | Seconds since the source last heard the position, one decimal |
-| `route` | null, or the route the route source lists for the callsign |
+| `route` | null, or with `--routes` the route the route source lists for the callsign |
 
 A route has `airline` (a name, or null) and `from` and `to`, each with `iata`, `icao` and
 `name`. Names are free text from the route source, with control characters removed and at most
@@ -178,7 +178,7 @@ It has one tool, `air_sweep`:
 | `lon` | yes | number, -180 to 180 | |
 | `radius_km` | no | number, 1 to 250 | 15 |
 | `limit` | no | whole number, 1 to 500 | 20 |
-| `routes` | no | whole number, 0 to 20 | 5 |
+| `routes` | no | whole number, 0 to 20 | 0 |
 | `airborne` | no | true or false | false |
 
 The result carries the `air-scan/1` object unchanged, in `structuredContent` and as JSON text

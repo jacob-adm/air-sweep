@@ -29,8 +29,8 @@
 - To `api.adsb.lol`: the latitude and longitude rounded to four decimals, and the radius in
   whole nautical miles. The service therefore learns the point you ask about, from your network
   address.
-- To `api.adsbdb.com`: the callsigns it looks up, at most `--routes` of them per run. With
-  `--routes 0` it is not contacted.
+- To `api.adsbdb.com`, only with `--routes N`: the callsigns it looks up, at most N per run.
+  By default it is not contacted.
 - Each request carries the header `User-Agent: air-sweep/VERSION` and no key, cookie or other
   detail. Requests use HTTPS with Python's default certificate checks, and Python's standard
   proxy environment variables apply.
@@ -44,8 +44,8 @@ with a sweep's output too.
   [API page](https://www.adsb.lol/docs/open-data/api/).
 - [ADSBDB](https://github.com/mrjackwills/adsbdb) states that its flight route data may not be
   copied, published or incorporated into other databases without permission of its authors.
-  air-sweep looks a route up for one callsign at a time and keeps nothing. Do not use it to
-  collect routes; `--routes 0` asks that source nothing.
+  For that reason routes are off by default; with `--routes` air-sweep looks a route up for one
+  callsign at a time and keeps nothing. Do not use it to collect routes.
 
 ## What it reads, writes and runs
 
