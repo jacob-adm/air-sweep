@@ -30,7 +30,14 @@ class SweepTest(unittest.TestCase):
 
     def sweep(self, pages=None, **options):
         self.server = Server(self, pages)
+        options.setdefault("routes", 5)
         return sweep(self.server.source(), LAT, LON, RADIUS, **options)
+
+    def test_no_route_is_asked_for_unless_routes_is_given(self):
+        self.server = Server(self)
+        result = sweep(self.server.source(), LAT, LON, RADIUS)
+        self.assertEqual(self.server.asked, [POINT])
+        self.assertEqual([a["route"] for a in result["aircraft"]], [None] * 4)
 
     def test_aircraft_are_listed_nearest_first(self):
         result = self.sweep()
@@ -151,7 +158,7 @@ class FailingSourceTest(unittest.TestCase):
 
     def failed(self, pages, timeout=5.0):
         self.server = Server(self, pages)
-        result = sweep(self.server.source(timeout), LAT, LON, RADIUS)
+        result = sweep(self.server.source(timeout), LAT, LON, RADIUS, routes=5)
         self.assertEqual(result["exit"], 2)
         self.assertEqual(result["format"], "air-scan/1")
         return result

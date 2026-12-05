@@ -21,9 +21,12 @@ docker run --rm -v "$PWD:/src:ro" -w /src -e PYTHONDONTWRITEBYTECODE=1 \
 
 ## Contributing
 
-1. Create a branch.
+Changes reach `main` only through pull requests.
+
+1. Fork the repository and create a branch.
 2. Make the change with a test that fails without it, then run `python3 -m unittest discover -s tests`.
 3. Open a pull request against `main`. CI runs the tests on Linux, macOS and Windows with Python
-   3.9 and 3.13 and builds the package.
+   3.9 and 3.13 and builds the package; the required checks must pass before merging. Pull
+   requests are merged with a merge commit.
 
 Keep air-sweep standard-library-only, and keep it reading nothing but its two sources.

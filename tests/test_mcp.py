@@ -8,7 +8,7 @@ import unittest
 import air_sweep
 from air_sweep import mcp
 from air_sweep.scan import sweep
-from fixtures import LAT, LON, POINT, RADIUS, Server
+from fixtures import LAT, LON, POINT, RADIUS, ROUTE, Server
 
 
 class McpTest(unittest.TestCase):
@@ -52,8 +52,12 @@ class McpTest(unittest.TestCase):
         self.assertIs(result["isError"], False)
 
     def test_options_reach_the_sweep(self):
-        result = self.call({"lat": LAT, "lon": LON, "radius_km": 15, "limit": 1, "routes": 0})
-        self.assertEqual(len(result["structuredContent"]["aircraft"]), 1)
+        result = self.call({"lat": LAT, "lon": LON, "radius_km": 15, "limit": 2, "routes": 1})
+        self.assertEqual(len(result["structuredContent"]["aircraft"]), 2)
+        self.assertEqual(self.server.asked, [POINT, ROUTE + "TST101"])
+
+    def test_a_call_without_routes_asks_the_position_source_only(self):
+        self.call({"lat": LAT, "lon": LON})
         self.assertEqual(self.server.asked, [POINT])
 
     def test_airborne_reaches_the_sweep(self):

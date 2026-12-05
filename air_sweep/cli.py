@@ -44,8 +44,8 @@ def parser():
                    type=_bounded(float, 1, 250, "--radius"), help="radius in km (default 15)")
     p.add_argument("--limit", metavar="N", default=20, type=_bounded(int, 1, 500, "--limit"),
                    help="list at most the N nearest aircraft (default 20)")
-    p.add_argument("--routes", metavar="N", default=5, type=_bounded(int, 0, 20, "--routes"),
-                   help="look up the route of the N nearest callsigns (default 5, 0 for none)")
+    p.add_argument("--routes", metavar="N", default=0, type=_bounded(int, 0, 20, "--routes"),
+                   help="look up the listed route of the N nearest callsigns (default 0, none)")
     p.add_argument("--timeout", metavar="S", default=15.0,
                    type=_bounded(float, 1, 120, "--timeout"),
                    help="seconds to wait for each request (default 15)")
