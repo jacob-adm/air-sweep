@@ -90,6 +90,18 @@ class McpTest(unittest.TestCase):
                                           "isError": True})
                 self.assertEqual(self.server.asked, [])
 
+    def test_numbers_that_are_not_finite_are_turned_away(self):
+        call = ('{"jsonrpc": "2.0", "id": %d, "method": "tools/call", "params": {"name": '
+                '"air_sweep", "arguments": {"lat": %s, "lon": 0, "limit": %s}}}')
+        answers = self.session(call % (1, "NaN", "5"), call % (2, "0", "Infinity"),
+                               call % (3, "0", "NaN"), call % (4, "-Infinity", "5"))
+        self.assertEqual([a["result"]["content"][0]["text"] for a in answers], [
+            "argument lat: a number from -90 to 90 is required",
+            "argument limit: a whole number from 1 to 500 is required",
+            "argument limit: a whole number from 1 to 500 is required",
+            "argument lat: a number from -90 to 90 is required"])
+        self.assertEqual(self.server.asked, [])
+
     def test_protocol_errors(self):
         answers = self.session(
             "{not json",

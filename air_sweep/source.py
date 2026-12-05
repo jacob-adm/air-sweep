@@ -62,9 +62,13 @@ class Source(object):
             with self._opener.open(request, timeout=self.timeout) as response:
                 body = response.read(MAX_BYTES + 1)
         except urllib.error.HTTPError as exc:
+            wait = (exc.headers.get("Retry-After") or "").strip()
             exc.close()
             if exc.code == 404:
                 return None
+            if exc.code == 429 and wait.isdigit() and len(wait) <= 6:
+                raise SourceError("%s answered HTTP 429; retry after %d seconds"
+                                  % (host, int(wait)))
             raise SourceError("%s answered HTTP %d" % (host, exc.code))
         except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
             raise SourceError("cannot read %s: %s" % (host, getattr(exc, "reason", None) or exc))
@@ -72,5 +76,5 @@ class Source(object):
             raise SourceError("%s answered with more than %d bytes" % (host, MAX_BYTES))
         try:
             return json.loads(body.decode("utf-8"))
-        except ValueError:
+        except (ValueError, RecursionError):
             raise SourceError("%s did not answer with JSON" % host)

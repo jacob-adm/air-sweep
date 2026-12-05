@@ -37,13 +37,16 @@ it in full.
 
 - Python 3.9 or later, standard library only.
 - HTTPS access to `api.adsb.lol` and, unless routes are turned off, `api.adsbdb.com`. Neither
-  needs a key.
+  needs a key. Without one, adsb.lol allows 500 requests a day from one network address, and a
+  sweep is one of them.
 
 ## Install
 
-From a checkout:
+From a clone:
 
 ```
+git clone https://github.com/jacob-adm/air-sweep
+cd air-sweep
 pip install .
 ```
 
@@ -57,7 +60,7 @@ air-sweep --version
 air-sweep 0.1.0
 ```
 
-Without installing, it also runs from a checkout as `python3 -m air_sweep`.
+Without installing, it also runs from a clone as `python3 -m air_sweep`.
 
 ## How it works
 

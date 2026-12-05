@@ -20,11 +20,15 @@ here depends on a particular agent harness.
 - **A route is a lookup, not an observation.** It is what the database holds for that callsign,
   which may be out of date or wrong for today's flight. Say "listed route".
 - **A sweep is one moment.** Give `observed_at` with what you report. Run it again for a new
-  answer, and leave at least a few seconds between sweeps: the sources are free and shared.
+  answer, but not in a loop: without a key adsb.lol allows 500 requests a day from one network
+  address, and every sweep is one of them. An error that says `retry after N seconds` means
+  that allowance is used up; wait, do not retry at once.
+- **Routes are for the answer at hand.** The route source does not allow its route data to be
+  copied, published or put into another database without permission. Do not collect routes.
 
 ## Run it
 
-Requirements: Python 3.9+. Install from a checkout with `pip install .`.
+Requirements: Python 3.9+. Install from a clone with `pip install .`.
 
 One sweep as a machine-readable result (latitude, then longitude, in decimal degrees):
 

@@ -18,8 +18,10 @@
   leaves them out; it relies on the source's own report of what is on the ground.
 - **No place names.** The point is a latitude and a longitude; air-sweep does not look up a
   place name.
-- **No retries, no cache, no rate limiting.** Every run asks the sources again. They are free
-  and shared: do not run sweeps in a tight loop.
+- **No retries, no cache, no key.** Every run asks the sources again, and air-sweep cannot send
+  an API key. Without a key adsb.lol allows 500 requests a day from one network address; past
+  that it answers HTTP 429, which a sweep reports with the wait the source gives. That is
+  one sweep about every three minutes, around the clock.
 - **One position source.** There is no fallback to a second source in this version.
 
 ## What it sends, and to whom
@@ -33,8 +35,17 @@
   detail. Requests use HTTPS with Python's default certificate checks, and Python's standard
   proxy environment variables apply.
 
-The data belongs to those services and is used under their terms; see
-[adsb.lol](https://adsb.lol) and [ADSBDB](https://www.adsbdb.com).
+## Whose data it is
+
+The data belongs to the two services and is used under their terms, which apply to what you do
+with a sweep's output too.
+
+- adsb.lol publishes its data under the ODbL 1.0 and states its request limits on its
+  [API page](https://www.adsb.lol/docs/open-data/api/).
+- [ADSBDB](https://github.com/mrjackwills/adsbdb) states that its flight route data may not be
+  copied, published or incorporated into other databases without permission of its authors.
+  air-sweep looks a route up for one callsign at a time and keeps nothing. Do not use it to
+  collect routes; `--routes 0` asks that source nothing.
 
 ## What it reads, writes and runs
 
@@ -47,7 +58,8 @@ ADS-B messages are not authenticated: a callsign is whatever a transmitter sends
 database is edited by people. Nothing a source answers is trusted.
 
 - A redirect is refused, so an answer only comes from the host that was asked.
-- An answer larger than 16 MiB, or one that is not JSON of the expected form, is an error.
+- An answer larger than 16 MiB, or one that is not JSON of the expected form, is an error. A
+  `Retry-After` header is repeated only if it is a plain number of seconds.
 - Each field is kept only if it has the shape the field allows (for a callsign, up to eight
   capital letters and digits); anything else is null. Numbers outside a field's range are null.
 - Airline and airport names are free text. Control characters and line breaks are removed and

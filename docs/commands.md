@@ -68,7 +68,7 @@ field does not allow, is null.
 
 | Key | Content |
 | --- | --- |
-| `hex` | 24-bit address, six lowercase hexadecimal digits; a leading `~` marks an address the source does not hold as an ICAO one |
+| `hex` | 24-bit address, six lowercase hexadecimal digits; the source puts a `~` in front of an address that is not an ICAO one |
 | `callsign` | Up to eight capital letters and digits |
 | `registration` | Up to ten capital letters, digits and hyphens |
 | `type` | Type designator, up to four capital letters and digits |
@@ -78,7 +78,7 @@ field does not allow, is null.
 | `altitude_ft` | Barometric altitude in whole feet; null on the ground |
 | `on_ground` | true when the source reports the aircraft on the ground |
 | `speed_kt` | Ground speed in whole knots |
-| `track_deg` | Direction of travel over the ground, whole degrees |
+| `track_deg` | Direction of travel over the ground, whole degrees from true north, 0 to 359 |
 | `vertical_rate_fpm` | Barometric rate of climb, feet per minute; negative in descent |
 | `squawk` | Transponder code, four digits 0 to 7 |
 | `emergency` | `general`, `lifeguard`, `minfuel`, `nordo`, `unlawful`, `downed` or `reserved` when the aircraft declares one |
@@ -201,8 +201,9 @@ With invalid arguments the usage is printed on standard error and no object is p
 | Message | Cause |
 | --- | --- |
 | `HOST answered HTTP CODE` | The source answered with an error, or with a redirect, which is refused |
+| `HOST answered HTTP 429; retry after N seconds` | The source's request allowance is used up, and it said when it ends |
 | `cannot read HOST: REASON` | No connection, a timeout, or a connection that broke off |
-| `HOST did not answer with JSON` | The answer is not a JSON document |
+| `HOST did not answer with JSON` | The answer is not a JSON document in UTF-8, or is nested too deep to read |
 | `HOST answered with more than 16777216 bytes` | The answer is larger than any real one |
 | `adsb.lol did not answer with an aircraft list` | The answer is JSON but not a list of aircraft |
 | `routes not looked up: ...` | The route source failed; the aircraft are still listed, and no further route is asked for |
