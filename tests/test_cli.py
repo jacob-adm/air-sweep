@@ -78,8 +78,9 @@ class ModuleTest(unittest.TestCase):
         env = dict(os.environ, PYTHONPATH=ROOT)
         proc = subprocess.run([sys.executable, "-m", "air_sweep", "--version"], env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        self.assertEqual((proc.returncode, proc.stdout.decode()),
-                         (0, "air-sweep %s\n" % air_sweep.__version__))
+        # Lines, not bytes: on Windows the line ends with a carriage return too.
+        self.assertEqual((proc.returncode, proc.stdout.decode().splitlines()),
+                         (0, ["air-sweep %s" % air_sweep.__version__]))
 
 
 if __name__ == "__main__":
