@@ -9,7 +9,7 @@ from .scan import sweep
 from .source import Source
 
 USAGE = """\
-air-sweep [--json] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON
+air-sweep [--json] [--airborne] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON
        air-sweep mcp
        air-sweep --version"""
 
@@ -38,6 +38,8 @@ def parser():
     p.add_argument("lon", metavar="LON", type=_bounded(float, -180, 180, "LON"),
                    help="longitude in decimal degrees, east positive")
     p.add_argument("--json", action="store_true", help="print one air-scan/1 object")
+    p.add_argument("--airborne", action="store_true",
+                   help="leave out aircraft the source reports on the ground")
     p.add_argument("--radius", metavar="KM", default=15.0,
                    type=_bounded(float, 1, 250, "--radius"), help="radius in km (default 15)")
     p.add_argument("--limit", metavar="N", default=20, type=_bounded(int, 1, 500, "--limit"),
@@ -77,7 +79,7 @@ def main(argv=None, source=None, out=None, err=None):
         return mcp.serve(sys.stdin, out, source or Source())
     args = parser().parse_args(argv)
     result = sweep(source or Source(timeout=args.timeout), args.lat, args.lon,
-                   args.radius, args.limit, args.routes)
+                   args.radius, args.limit, args.routes, args.airborne)
     if args.json:
         json.dump(result, out, indent=2)
         out.write("\n")

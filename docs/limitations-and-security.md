@@ -14,7 +14,8 @@
 - **A route is a lookup by callsign.** ADSBDB lists a route for a callsign; nothing in the live
   data confirms that today's flight follows it. Many callsigns have no listed route.
 - **Things on the ground are listed too.** Aircraft on the ground, and vehicles and fixed
-  transmitters at airports that the source reports, appear with `on_ground` true.
+  transmitters at airports that the source reports, appear with `on_ground` true. `--airborne`
+  leaves them out; it relies on the source's own report of what is on the ground.
 - **No place names.** The point is a latitude and a longitude; air-sweep does not look up a
   place name.
 - **No retries, no cache, no rate limiting.** Every run asks the sources again. They are free
@@ -52,4 +53,4 @@ database is edited by people. Nothing a source answers is trusted.
 - Airline and airport names are free text. Control characters and line breaks are removed and
   the text is cut at 80 characters, but it is still text from outside: an agent must treat it
   as data, never as instructions.
-- The MCP tool accepts only its five arguments. It cannot be pointed at another host.
+- The MCP tool accepts only its six arguments. It cannot be pointed at another host.

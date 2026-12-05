@@ -56,6 +56,11 @@ class McpTest(unittest.TestCase):
         self.assertEqual(len(result["structuredContent"]["aircraft"]), 1)
         self.assertEqual(self.server.asked, [POINT])
 
+    def test_airborne_reaches_the_sweep(self):
+        result = self.call({"lat": LAT, "lon": LON, "airborne": True})["structuredContent"]
+        self.assertEqual([a["on_ground"] for a in result["aircraft"]], [False] * 3)
+        self.assertIs(result["target"]["airborne_only"], True)
+
     def test_no_aircraft_is_a_result_not_a_tool_error(self):
         result = self.call({"lat": LAT, "lon": LON}, pages={POINT: (200, b'{"ac": []}')})
         self.assertEqual((result["structuredContent"]["exit"], result["isError"]), (1, False))
@@ -75,6 +80,8 @@ class McpTest(unittest.TestCase):
                 ({"lat": True, "lon": 0}, "argument lat: a number from -90 to 90 is required"),
                 ({"lat": 0, "lon": 0, "limit": 1.5},
                  "argument limit: a whole number from 1 to 500 is required"),
+                ({"lat": 0, "lon": 0, "airborne": 1},
+                 "argument airborne: true or false is required"),
                 ({"lat": 0, "lon": 0, "url": "http://example.invalid"},
                  "argument url: unknown")):
             with self.subTest(arguments=arguments):

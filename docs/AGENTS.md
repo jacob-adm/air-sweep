@@ -38,6 +38,9 @@ One line per aircraft (`callsign TAB km TAB bearing TAB feet TAB knots TAB type 
 air-sweep --radius 25 51.47 -0.45
 ```
 
+Near an airport most of the nearest aircraft are on the ground. To answer what is flying, add
+`--airborne`; the result then says `"airborne_only": true` in `target`.
+
 air-sweep does not turn a place name into coordinates. Use coordinates you were given or can
 establish; do not guess them.
 
@@ -63,7 +66,7 @@ and `errors`. `in_range` counts every aircraft in the radius; `aircraft` holds t
 ## As an MCP tool
 
 `air-sweep mcp` serves one tool, `air_sweep`, over stdio. Its arguments are `lat`, `lon` and,
-optionally, `radius_km`, `limit` and `routes`; its result is the same object, in
+optionally, `radius_km`, `limit`, `routes` and `airborne`; its result is the same object, in
 `structuredContent` and as text. `isError` is true only when `exit` is 2 or the arguments
 cannot be used.
 

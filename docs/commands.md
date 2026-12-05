@@ -1,7 +1,7 @@
 # Commands
 
 ```
-air-sweep [--json] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON
+air-sweep [--json] [--airborne] [--radius KM] [--limit N] [--routes N] [--timeout S] LAT LON
 air-sweep mcp
 air-sweep --version
 ```
@@ -16,6 +16,7 @@ needs no quoting or `--`.
 | Option | Default | Allowed | Meaning |
 | --- | --- | --- | --- |
 | `--json` | off | | Print one `air-scan/1` object instead of text |
+| `--airborne` | off | | Leave out aircraft the source reports on the ground, before counting and before `--limit` |
 | `--radius KM` | 15 | 1 to 250 | Radius around the point, in kilometres |
 | `--limit N` | 20 | 1 to 500 | List at most the N nearest aircraft |
 | `--routes N` | 5 | 0 to 20 | Look up the route of the N nearest aircraft that have a callsign; 0 asks the route source nothing |
@@ -51,11 +52,11 @@ arguments are valid: with aircraft, with none, and on an error.
 | --- | --- |
 | `format` | `air-scan/1` |
 | `tool` | `name` (`air-sweep`) and `version` |
-| `target` | `lat`, `lon` and `radius_km` as asked |
+| `target` | `lat`, `lon` and `radius_km` as asked, and `airborne_only`, true with `--airborne` |
 | `source` | The position source, `adsb.lol` |
 | `observed_at` | The source's own time for its answer, UTC, or null if it gave none |
 | `exit` | The exit status: 0, 1 or 2 |
-| `in_range` | How many aircraft are inside the radius, before `--limit` |
+| `in_range` | How many aircraft are inside the radius, before `--limit`; with `--airborne`, how many of them are in the air |
 | `aircraft` | The nearest `--limit` aircraft, nearest first |
 | `errors` | One object with a `message` per source that could not be read |
 
@@ -100,7 +101,8 @@ Example, from the made-up data the tests use, with `--limit 2 --routes 1`:
   "target": {
     "lat": 51.47,
     "lon": -0.45,
-    "radius_km": 15.0
+    "radius_km": 15.0,
+    "airborne_only": false
   },
   "source": "adsb.lol",
   "observed_at": "2026-01-01T12:00:00Z",
@@ -177,6 +179,7 @@ It has one tool, `air_sweep`:
 | `radius_km` | no | number, 1 to 250 | 15 |
 | `limit` | no | whole number, 1 to 500 | 20 |
 | `routes` | no | whole number, 0 to 20 | 5 |
+| `airborne` | no | true or false | false |
 
 The result carries the `air-scan/1` object unchanged, in `structuredContent` and as JSON text
 in `content`. `isError` is true when the object's `exit` is 2. Arguments that cannot be used,
