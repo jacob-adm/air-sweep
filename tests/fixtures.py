@@ -27,13 +27,15 @@ def data(name):
 
 
 class Server(object):
-    """Serves PAGES, a dict of path to (status, body) or (status, body, seconds to wait).
+    """Serves PAGES, a dict of path to (status, body), (status, body, seconds to wait) or
+    (status, body, seconds to wait, extra response headers).
 
-    A path that is not in PAGES answers 404. Every path asked for is kept in `asked`.
+    A path that is not in PAGES answers 404. Every path asked for is kept in `asked`, and the
+    headers of every request in `headers`.
     """
 
     def __init__(self, test, pages=None):
-        self.asked = []
+        self.asked, self.headers = [], []
         self.pages = {POINT: (200, data("positions.json")),
                       ROUTE + "TST101": (200, data("route-TST101.json"))}
         self.pages.update(pages or {})
@@ -42,10 +44,13 @@ class Server(object):
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self):
                 server.asked.append(self.path)
+                server.headers.append(dict((k.lower(), v) for k, v in self.headers.items()))
                 page = server.pages.get(self.path, (404, b"{}"))
-                if len(page) == 3:
+                if len(page) > 2:
                     time.sleep(page[2])
                 self.send_response(page[0])
+                for key, value in (page[3] if len(page) > 3 else {}).items():
+                    self.send_header(key, value)
                 if page[0] in (301, 302, 307):
                     self.send_header("Location", page[1].decode("ascii"))
                     body = b""

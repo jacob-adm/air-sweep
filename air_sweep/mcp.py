@@ -74,7 +74,8 @@ def arguments(given):
             checked[key] = value
             continue
         number = isinstance(value, (int, float)) and not isinstance(value, bool)
-        if not number or (kind is int and value != int(value)) or not low <= value <= high:
+        # The range comes first: it also turns away NaN and Infinity, which int() cannot take.
+        if not number or not low <= value <= high or (kind is int and value != int(value)):
             raise ToolError("argument %s: %s from %s to %s is required" % (
                 key, "a whole number" if kind is int else "a number", low, high))
         checked[key] = kind(value)

@@ -22,6 +22,12 @@ classifiers = [
     "Topic :: Scientific/Engineering :: GIS",
 ]
 
+[project.urls]
+Homepage = "https://github.com/jacob-adm/air-sweep"
+Documentation = "https://github.com/jacob-adm/air-sweep/tree/main/docs"
+Source = "https://github.com/jacob-adm/air-sweep"
+Issues = "https://github.com/jacob-adm/air-sweep/issues"
+
 [project.scripts]
 air-sweep = "air_sweep.cli:run"
 

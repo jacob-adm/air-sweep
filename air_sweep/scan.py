@@ -87,6 +87,7 @@ def _aircraft(item, lat, lon):
     on_ground = item.get("alt_baro") == "ground"
     emergency = item.get("emergency")
     age = _number(item.get("seen_pos"), 0, 86400)
+    track = _whole(item.get("track"), 0, 360)
     return {
         "hex": address,
         "callsign": _word(item.get("flight"), _CALLSIGN),
@@ -99,7 +100,7 @@ def _aircraft(item, lat, lon):
         "altitude_ft": None if on_ground else _whole(item.get("alt_baro"), -2000, 150000),
         "on_ground": on_ground,
         "speed_kt": _whole(item.get("gs"), 0, 5000),
-        "track_deg": _whole(item.get("track"), 0, 360),
+        "track_deg": None if track is None else track % 360,
         "vertical_rate_fpm": _whole(item.get("baro_rate"), -100000, 100000),
         "squawk": _word(item.get("squawk"), _SQUAWK),
         "emergency": emergency if emergency in EMERGENCIES else None,
