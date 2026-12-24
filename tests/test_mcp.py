@@ -3,12 +3,15 @@
 
 import io
 import json
+import os
+import subprocess
+import sys
 import unittest
 
 import air_sweep
 from air_sweep import mcp
 from air_sweep.scan import sweep
-from fixtures import LAT, LON, POINT, RADIUS, ROUTE, Server
+from fixtures import LAT, LON, POINT, RADIUS, ROOT, ROUTE, Server
 
 
 class McpTest(unittest.TestCase):
@@ -17,7 +20,7 @@ class McpTest(unittest.TestCase):
         self.server = Server(self, pages.get("pages"))
         lines = "".join((m if isinstance(m, str) else json.dumps(m)) + "\n" for m in messages)
         out = io.StringIO()
-        self.assertEqual(mcp.serve(io.StringIO(lines), out, self.server.source()), 0)
+        self.assertEqual(mcp.serve(io.BytesIO(lines.encode()), out, self.server.source()), 0)
         return [json.loads(line) for line in out.getvalue().splitlines()]
 
     def call(self, arguments, **pages):
@@ -105,6 +108,24 @@ class McpTest(unittest.TestCase):
             "argument limit: a whole number from 1 to 500 is required",
             "argument lat: a number from -90 to 90 is required"])
         self.assertEqual(self.server.asked, [])
+
+    def test_bad_lines_are_answered_and_the_next_request_still_is(self):
+        """Not UTF-8, nested too deeply, a method nested too deeply to quote, not an object."""
+        nested = b"[" * 100000 + b"]" * 100000
+        lines = [b'{"id": "\xff"}', b"[" * 100000,
+                 b'{"jsonrpc":"2.0","id":1,"method":' + nested + b"}", b"[1]",
+                 b'{"jsonrpc":"2.0","id":2,"method":"ping"}']
+        done = subprocess.run([sys.executable, "-m", "air_sweep", "mcp"],
+                              input=b"\n".join(lines) + b"\n",
+                              env=dict(os.environ, PYTHONPATH=ROOT), stdout=subprocess.PIPE,
+                              stderr=subprocess.PIPE, timeout=60)
+        self.assertEqual((done.returncode, done.stderr), (0, b""))
+        *bad, last = [json.loads(line) for line in done.stdout.splitlines()]
+        codes = [answer["error"]["code"] for answer in bad]
+        self.assertEqual(codes[:2] + codes[3:], [-32700, -32700, -32600])
+        # A Python that can read and quote the nested method says it does not know it.
+        self.assertIn(codes[2], (-32700, -32601))
+        self.assertEqual(last, {"jsonrpc": "2.0", "id": 2, "result": {}})
 
     def test_protocol_errors(self):
         answers = self.session(
