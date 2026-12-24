@@ -76,7 +76,7 @@ def main(argv=None, source=None, out=None, err=None):
     out, err = out or sys.stdout, err or sys.stderr
     if argv[:1] == ["mcp"] and len(argv) == 1:
         from . import mcp
-        return mcp.serve(sys.stdin, out, source or Source())
+        return mcp.serve(sys.stdin.buffer, out, source or Source())
     args = parser().parse_args(argv)
     result = sweep(source or Source(timeout=args.timeout), args.lat, args.lon,
                    args.radius, args.limit, args.routes, args.airborne)

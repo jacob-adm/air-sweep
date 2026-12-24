@@ -168,7 +168,8 @@ Example, from the made-up data the tests use, with `--limit 2 --routes 1`:
 
 Serves the sweep as a Model Context Protocol server over standard input and output, one
 JSON-RPC 2.0 message per line, until standard input ends. It answers `initialize`, `ping`,
-`tools/list` and `tools/call`.
+`tools/list` and `tools/call`. A line that is not JSON in UTF-8, or is nested too deeply to read,
+gets a parse error (`-32700`), and the server goes on to the next line.
 
 It has one tool, `air_sweep`:
 
