@@ -96,7 +96,7 @@ Example, from the made-up data the tests use, with `--limit 2 --routes 1`:
   "format": "air-scan/1",
   "tool": {
     "name": "air-sweep",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "target": {
     "lat": 51.47,

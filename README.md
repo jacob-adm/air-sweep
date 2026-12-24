@@ -74,7 +74,7 @@ air-sweep --version
 ```
 
 ```text
-air-sweep 0.1.0
+air-sweep 0.1.1
 ```
 
 Without installing, it also runs from a clone as `python3 -m air_sweep`.

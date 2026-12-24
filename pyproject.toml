@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "air-sweep"
-version = "0.1.0"
+version = "0.1.1"
 description = "Lists the aircraft near a point right now, as one command or MCP tool an agent can call."
 readme = "README.md"
 requires-python = ">=3.9"
